@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bebo — events, parties & trips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="app-styles">
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --pink:#FF2D7A; --blue:#3B82F6;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:24px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.25), 0 8px 24px -8px rgba(0,0,0,.35);
+  --ff-display:'Bricolage Grotesque',system-ui,sans-serif;
+  --ff-body:'Inter',system-ui,sans-serif;
+  --ff-mono:'IBM Plex Mono',monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0B0B0B; --bg-raised:#151515; --bg-card:#17171A; --bg-card-2:#1D1D21;
+  --text:#F5F5F5; --text-dim:#A3A3AA; --text-faint:#6B6B72;
+  --border:#28282D; --border-soft:#1F1F23;
+  --accent:var(--pink); --accent-2:var(--blue);
+  --pink-glow: rgba(255,45,122,.18); --blue-glow: rgba(59,130,246,.16);
+  --input-bg:#141416;
+}
+html[data-theme="light"]{
+  --bg:#FFFFFF; --bg-raised:#FFF8F0; --bg-card:#FFFFFF; --bg-card-2:#FFF8F0;
+  --text:#2B2B2B; --text-dim:#6B6B6B; --text-faint:#9A9088;
+  --border:#F0E4D8; --border-soft:#F6ECE1;
+  --accent:#FF8A00; --accent-2:#FFB35C;
+  --pink-glow: rgba(255,138,0,.14); --blue-glow: rgba(255,179,92,.16);
+  --input-bg:#FFFFFF;
+}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--ff-body);
+  -webkit-font-smoothing:antialiased; transition:background .25s ease,color .25s ease;
+  min-height:100vh;
+}
+h1,h2,h3,h4{font-family:var(--ff-display); letter-spacing:-.02em; line-height:1.05}
+button{font-family:inherit; cursor:pointer; background:none; border:none; color:inherit}
+input,select,textarea{font-family:inherit; color:inherit}
+a{color:inherit}
+.hidden{display:none !important}
+.mono{font-family:var(--ff-mono)}
+::selection{background:var(--accent); color:#fff}
+
+/* ---------- Layout helpers ---------- */
+.container{max-width:1240px; margin:0 auto; padding:0 24px}
+.section{padding:72px 0}
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:28px; flex-wrap:wrap}
+.section-head h2{font-size:clamp(24px,3vw,34px); font-weight:700}
+.section-head .eyebrow{font-family:var(--ff-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; display:block}
+.see-all{font-size:14px; font-weight:600; color:var(--text-dim); display:flex; align-items:center; gap:6px; white-space:nowrap}
+.see-all:hover{color:var(--accent)}
+
+/* ---------- Navbar ---------- */
+.navbar{position:sticky; top:0; z-index:60; background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(14px); border-bottom:1px solid var(--border-soft)}
+.nav-inner{max-width:1240px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; gap:20px}
+.brand-mark{font-family:var(--ff-display); font-weight:800; font-size:22px; letter-spacing:-.03em}
+.brand-dot{color:var(--accent)}
+.brand-mark.small{font-size:18px}
+.nav-links{display:flex; gap:4px; flex-shrink:0}
+.nav-link{padding:8px 14px; border-radius:99px; font-size:14px; font-weight:600; color:var(--text-dim)}
+.nav-link:hover{color:var(--text); background:var(--bg-raised)}
+.nav-search{flex:1; max-width:420px; position:relative}
+.nav-search input{width:100%; padding:10px 16px; border-radius:99px; border:1px solid var(--border); background:var(--input-bg); font-size:14px; color:var(--text)}
+.nav-search input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.search-suggest{position:absolute; top:calc(100% + 8px); left:0; right:0; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-1); overflow:hidden; z-index:70}
+.suggest-item{display:flex; align-items:center; gap:10px; padding:10px 14px; font-size:13.5px; text-align:left; width:100%}
+.suggest-item:hover{background:var(--bg-raised)}
+.suggest-tag{font-family:var(--ff-mono); font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); border:1px solid var(--border); border-radius:4px; padding:2px 6px}
+.nav-actions{display:flex; align-items:center; gap:10px; flex-shrink:0}
+.icon-btn{position:relative; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:99px; color:var(--text-dim)}
+.icon-btn:hover{background:var(--bg-raised); color:var(--text)}
+.badge{position:absolute; top:2px; right:2px; background:var(--accent); color:#fff; font-size:10px; font-weight:700; min-width:15px; height:15px; border-radius:99px; display:flex; align-items:center; justify-content:center; padding:0 3px}
+.btn{padding:10px 18px; border-radius:99px; font-size:14px; font-weight:700; white-space:nowrap; transition:transform .15s ease, opacity .15s ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent); color:#fff}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--bg-raised)}
+.btn-block{width:100%}
+.btn-lg{padding:14px 26px; font-size:15px}
+.user-chip{background:var(--bg-raised); border:1px solid var(--border); padding:7px 16px 7px 7px; border-radius:99px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px}
+.user-chip .avatar{width:24px;height:24px;border-radius:99px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.hamburger{display:none; flex-direction:column; gap:4px; width:36px; height:36px; align-items:center; justify-content:center}
+.hamburger span{width:20px; height:2px; background:var(--text); border-radius:2px}
+.mobile-menu{display:none; flex-direction:column; padding:8px 24px 16px; gap:2px; border-top:1px solid var(--border-soft)}
+.mobile-menu.open{display:flex}
+.mobile-link{text-align:left; padding:12px 4px; font-weight:600; font-size:15px; border-bottom:1px solid var(--border-soft)}
+
+@media (max-width:980px){
+  .nav-links,.nav-search,.btn-ghost{display:none}
+  .hamburger{display:flex}
+}
+@media (max-width:640px){
+  .user-chip span.chip-label{display:none}
+}
+
+/* ---------- Hero ---------- */
+.hero{position:relative; overflow:hidden; padding:56px 0 64px; border-bottom:1px solid var(--border-soft)}
+.hero-bg-glow{position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(600px 300px at 12% 20%, var(--pink-glow), transparent 60%),
+              radial-gradient(600px 340px at 88% 30%, var(--blue-glow), transparent 60%);
+}
+.hero-inner{position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center}
+.hero-eyebrow{font-family:var(--ff-mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:8px; margin-bottom:18px}
+.hero-eyebrow::before{content:''; width:7px; height:7px; border-radius:99px; background:var(--accent); box-shadow:0 0 0 4px var(--pink-glow)}
+.hero h1{font-size:clamp(36px,5.2vw,58px); font-weight:800; margin-bottom:18px}
+.hero h1 .hl-pink{color:var(--pink)}
+.hero h1 .hl-blue{color:var(--blue)}
+.hero p.lead{font-size:17px; color:var(--text-dim); max-width:480px; margin-bottom:28px}
+.hero-search{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:10px; display:flex; gap:8px; box-shadow:var(--shadow-1)}
+.hero-search input{flex:1; border:none; background:none; padding:12px 14px; font-size:15px}
+.hero-search input:focus{outline:none}
+.hero-tags{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
+.hero-tag{font-size:12.5px; padding:6px 13px; border-radius:99px; border:1px solid var(--border); color:var(--text-dim)}
+.hero-tag:hover{border-color:var(--accent); color:var(--accent)}
+.hero-stats{display:flex; gap:28px; margin-top:30px}
+.hero-stat b{font-family:var(--ff-mono); font-size:22px; display:block}
+.hero-stat span{font-size:12px; color:var(--text-faint)}
+
+/* Hero visual: stacked ticket collage */
+.hero-visual{position:relative; height:420px}
+.hero-visual .float-card{position:absolute; border-radius:var(--radius-md); overflow:hidden; box-shadow:var(--shadow-1); border:1px solid var(--border)}
+.hero-visual .fc1{width:230px; height:290px; top:0; right:40px; z-index:3; transform:rotate(-4deg)}
+.hero-visual .fc2{width:200px; height:250px; top:110px; right:200px; z-index:2; transform:rotate(6deg)}
+.hero-visual .fc3{width:170px; height:210px; bottom:0; right:0; z-index:1; transform:rotate(3deg)}
+.hero-visual img{width:100%; height:100%; object-fit:cover; display:block}
+.hero-visual .fc-tag{position:absolute; bottom:10px; left:10px; background:rgba(0,0,0,.55); color:#fff; font-family:var(--ff-mono); font-size:10.5px; padding:4px 9px; border-radius:99px; backdrop-filter:blur(4px)}
+@media (max-width:980px){.hero-inner{grid-template-columns:1fr}.hero-visual{display:none}}
+
+/* ---------- Category rail ---------- */
+.cat-rail{display:flex; gap:12px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none}
+.cat-rail::-webkit-scrollbar{display:none}
+.cat-chip{flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px 22px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); min-width:120px}
+.cat-chip:hover{border-color:var(--accent); transform:translateY(-2px); transition:.15s}
+.cat-chip .emo{font-size:24px}
+.cat-chip span.label{font-size:13px; font-weight:600}
+
+/* ---------- Cards rail / grid ---------- */
+.rail{display:flex; gap:20px; overflow-x:auto; padding:4px 4px 16px; scroll-snap-type:x proximity}
+.rail::-webkit-scrollbar{height:6px}
+.rail::-webkit-scrollbar-thumb{background:var(--border); border-radius:99px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:22px}
+
+/* ---------- Ticket Card (signature component) ---------- */
+.ticket-card{
+  scroll-snap-align:start; flex-shrink:0; width:280px;
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md);
+  overflow:hidden; position:relative; transition:transform .18s ease, box-shadow .18s ease;
+  display:flex; flex-direction:column;
+}
+.grid .ticket-card{width:auto}
+.ticket-card:hover{transform:translateY(-4px) scale(1.01); box-shadow:var(--shadow-1)}
+.ticket-card .tc-media{position:relative; height:150px; overflow:hidden}
+.ticket-card .tc-media img{width:100%; height:100%; object-fit:cover; transition:transform .3s ease}
+.ticket-card:hover .tc-media img{transform:scale(1.06)}
+.tc-kind{position:absolute; top:10px; left:10px; font-family:var(--ff-mono); font-size:10px; text-transform:uppercase; letter-spacing:.06em; padding:4px 9px; border-radius:99px; color:#fff}
+.tc-kind.event{background:var(--pink)}
+.tc-kind.trip{background:var(--blue)}
+.tc-save{position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:99px; background:rgba(0,0,0,.45); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; color:#fff}
+.tc-save.saved{color:var(--pink)}
+.tc-body{padding:16px 16px 12px; flex:1; display:flex; flex-direction:column; gap:6px}
+.tc-title{font-size:16px; font-weight:700; font-family:var(--ff-display)}
+.tc-meta{font-size:12.5px; color:var(--text-dim); display:flex; flex-wrap:wrap; gap:x 8px; gap:4px 10px}
+.tc-meta span{display:flex; align-items:center; gap:4px}
+.tc-org{font-size:12px; color:var(--text-faint)}
+/* perforated stub divider */
+.tc-stub{position:relative; border-top:1px dashed var(--border); margin-top:auto; padding:12px 16px; display:flex; align-items:center; justify-content:space-between}
+.tc-stub::before,.tc-stub::after{content:''; position:absolute; top:-8px; width:16px; height:16px; border-radius:99px; background:var(--bg);border:1px solid var(--border)}
+.tc-stub::before{left:-8px}
+.tc-stub::after{right:-8px}
+.tc-price{font-family:var(--ff-mono); font-weight:600; font-size:15px}
+.tc-price small{font-size:10.5px; color:var(--text-faint); font-weight:400}
+.tc-cta{font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:99px; background:var(--bg-raised); border:1px solid var(--border)}
+.tc-cta:hover{background:var(--accent); color:#fff; border-color:var(--accent)}
+
+/* ---------- Organizer card ---------- */
+.org-card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:20px; text-align:center; flex-shrink:0; width:180px}
+.org-card .org-avatar{width:56px; height:56px; border-radius:99px; margin:0 auto 12px; background:linear-gradient(135deg,var(--pink),var(--blue)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-family:var(--ff-display)}
+.org-card h4{font-size:14.5px; margin-bottom:4px}
+.org-card p{font-size:12px; color:var(--text-faint)}
+
+/* ---------- Testimonials ---------- */
+.testi-card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:24px; width:320px; flex-shrink:0}
+.testi-stars{color:var(--accent); font-size:14px; margin-bottom:10px}
+.testi-quote{font-size:14.5px; line-height:1.6; margin-bottom:16px}
+.testi-who{display:flex; align-items:center; gap:10px}
+.testi-who .avatar{width:34px;height:34px;border-radius:99px;background:var(--bg-raised);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.testi-who b{font-size:13.5px; display:block}
+.testi-who span{font-size:11.5px; color:var(--text-faint)}
+
+/* ---------- FAQ ---------- */
+.faq-item{border-bottom:1px solid var(--border-soft)}
+.faq-q{width:100%; text-align:left; padding:18px 4px; display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:15px}
+.faq-a{max-height:0; overflow:hidden; transition:max-height .25s ease; font-size:14px; color:var(--text-dim); padding:0 4px}
+.faq-item.open .faq-a{max-height:200px; padding-bottom:16px}
+.faq-item.open .faq-q .chev{transform:rotate(180deg)}
+.chev{transition:transform .2s ease}
+
+/* ---------- Newsletter footer ---------- */
+.site-footer{border-top:1px solid var(--border-soft); background:var(--bg-raised); margin-top:40px}
+.footer-inner{max-width:1240px; margin:0 auto; padding:56px 24px 28px; display:grid; grid-template-columns:1.4fr 1fr 1fr 1.2fr; gap:32px}
+.footer-col h4{font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:14px; color:var(--text-faint)}
+.footer-link{display:block; text-align:left; font-size:14px; padding:5px 0; color:var(--text-dim)}
+.footer-link:hover{color:var(--accent)}
+.footer-brand p{color:var(--text-dim); font-size:13.5px; margin-top:10px; max-width:220px}
+.footer-note{font-size:13px; color:var(--text-dim); margin-bottom:12px}
+.newsletter-form{display:flex; gap:8px}
+.newsletter-form input{flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); font-size:13.5px}
+.newsletter-form button{padding:10px 16px; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; font-size:13.5px}
+.footer-bottom{text-align:center; font-size:12.5px; color:var(--text-faint); padding:18px; border-top:1px solid var(--border-soft)}
+@media (max-width:800px){.footer-inner{grid-template-columns:1fr 1fr}}
+
+/* ---------- Filters bar ---------- */
+.page-head{padding:40px 0 20px; border-bottom:1px solid var(--border-soft)}
+.page-head h1{font-size:clamp(28px,4vw,40px); margin-bottom:8px}
+.page-head p{color:var(--text-dim); font-size:14.5px}
+.filters-bar{display:flex; gap:10px; flex-wrap:wrap; padding:20px 0; align-items:center}
+.filter-chip{font-size:13px; font-weight:600; padding:8px 15px; border-radius:99px; border:1px solid var(--border); color:var(--text-dim)}
+.filter-chip:hover{border-color:var(--accent)}
+.filter-chip.active{background:var(--accent); color:#fff; border-color:var(--accent)}
+.filter-select{padding:8px 14px; border-radius:99px; border:1px solid var(--border); background:var(--bg-card); font-size:13px}
+.results-row{display:flex; justify-content:space-between; align-items:center; padding:8px 0 20px; font-size:13.5px; color:var(--text-dim)}
+.listing-layout{display:grid; grid-template-columns:220px 1fr; gap:32px; align-items:start}
+.sidebar-filters{position:sticky; top:90px; display:flex; flex-direction:column; gap:22px}
+.sf-group h5{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); margin-bottom:10px}
+.sf-opt{display:flex; align-items:center; gap:8px; font-size:13.5px; padding:5px 0; color:var(--text-dim)}
+.sf-opt input{accent-color:var(--accent)}
+@media (max-width:900px){.listing-layout{grid-template-columns:1fr}.sidebar-filters{position:static}}
+
+/* ---------- Detail pages ---------- */
+.detail-hero{position:relative; height:380px; border-radius:var(--radius-lg); overflow:hidden; margin:28px 0}
+.detail-hero img{width:100%; height:100%; object-fit:cover}
+.detail-hero .dh-overlay{position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,.65), transparent 55%); display:flex; align-items:flex-end; padding:26px}
+.detail-hero .dh-tag{font-family:var(--ff-mono); font-size:11px; text-transform:uppercase; padding:4px 10px; border-radius:99px; color:#fff; margin-bottom:8px; display:inline-block}
+.detail-hero h1{color:#fff; font-size:clamp(24px,3.4vw,36px)}
+.gallery-strip{display:flex; gap:10px; margin-bottom:32px; overflow-x:auto}
+.gallery-strip img{width:120px; height:80px; object-fit:cover; border-radius:10px; flex-shrink:0; border:1px solid var(--border)}
+.detail-layout{display:grid; grid-template-columns:1fr 340px; gap:40px; padding-bottom:60px; align-items:start}
+.detail-block{margin-bottom:34px}
+.detail-block h3{font-size:19px; margin-bottom:12px}
+.detail-block p{color:var(--text-dim); font-size:14.5px; line-height:1.7}
+.chip-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.pill{font-size:12.5px; padding:6px 12px; border-radius:99px; background:var(--bg-raised); border:1px solid var(--border); color:var(--text-dim)}
+.itinerary-day{border-left:2px solid var(--border); padding-left:18px; margin-bottom:18px; position:relative}
+.itinerary-day::before{content:''; position:absolute; left:-6px; top:2px; width:10px; height:10px; border-radius:99px; background:var(--accent)}
+.itinerary-day b{font-family:var(--ff-mono); font-size:12px; color:var(--accent); display:block; margin-bottom:4px}
+.map-embed{height:220px; border-radius:var(--radius-md); border:1px solid var(--border); background:var(--bg-raised); display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:13px; flex-direction:column; gap:8px}
+.review-item{border-bottom:1px solid var(--border-soft); padding:16px 0}
+.review-top{display:flex; justify-content:space-between; margin-bottom:6px}
+.review-top b{font-size:13.5px}
+.review-stars{color:var(--accent); font-size:12.5px}
+.review-item p{color:var(--text-dim); font-size:13.5px}
+
+/* Booking side panel */
+.book-panel{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:22px; position:sticky; top:90px; box-shadow:var(--shadow-1)}
+.book-panel h4{font-size:15px; margin-bottom:14px}
+.bp-row{display:flex; justify-content:space-between; font-size:13.5px; padding:8px 0; color:var(--text-dim)}
+.bp-row.total{border-top:1px dashed var(--border); margin-top:8px; padding-top:14px; font-weight:700; color:var(--text); font-size:15px}
+.stepper{display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:99px; padding:6px 10px; width:fit-content}
+.stepper button{width:26px; height:26px; border-radius:99px; background:var(--bg-raised); font-weight:700}
+.stepper span{font-family:var(--ff-mono); font-weight:600; min-width:18px; text-align:center}
+.avail-note{font-size:12px; color:var(--text-faint); margin-top:6px}
+
+/* ---------- Forms / auth / booking modal ---------- */
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(2px); z-index:90}
+.modal{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:95; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); width:min(420px,90vw); max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-1); padding:28px}
+.modal.wide{width:min(560px,92vw)}
+.modal-close{position:absolute; top:16px; right:16px; width:30px; height:30px; border-radius:99px; background:var(--bg-raised); display:flex; align-items:center; justify-content:center}
+.modal h2{font-size:22px; margin-bottom:6px}
+.modal .sub{color:var(--text-dim); font-size:13.5px; margin-bottom:22px}
+.field{margin-bottom:16px}
+.field label{display:block; font-size:13px; font-weight:600; margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg); font-size:14px}
+.field textarea{resize:vertical; min-height:80px}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.tab-row{display:flex; border:1px solid var(--border); border-radius:99px; padding:4px; margin-bottom:20px}
+.tab-btn{flex:1; padding:9px; border-radius:99px; font-size:13.5px; font-weight:600; color:var(--text-dim)}
+.tab-btn.active{background:var(--accent); color:#fff}
+.form-note{font-size:12.5px; color:var(--text-faint); text-align:center; margin-top:14px}
+.link-btn{color:var(--accent); font-weight:600}
+
+/* QR block for booking confirmation */
+.qr-box{width:120px; height:120px; margin:0 auto; border-radius:12px; background:
+ repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 12px),
+ repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 12px);
+ background-blend-mode:multiply; background-color:#fff; border:6px solid #fff}
+html[data-theme="dark"] .qr-box{background-color:#fff}
+.confirm-ticket{border:1px dashed var(--border); border-radius:var(--radius-md); padding:20px; text-align:center; margin:18px 0}
+.confirm-id{font-family:var(--ff-mono); font-size:13px; color:var(--text-dim); margin-top:10px}
+
+/* ---------- Dashboard shell ---------- */
+.dash-shell{display:grid; grid-template-columns:230px 1fr; min-height:70vh}
+.dash-sidebar{border-right:1px solid var(--border-soft); padding:28px 14px; display:flex; flex-direction:column; gap:2px}
+.dash-sidebar h5{font-size:11px; text-transform:uppercase; color:var(--text-faint); letter-spacing:.08em; padding:8px 12px 6px}
+.dash-link{display:flex; align-items:center; gap:10px; text-align:left; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:600; color:var(--text-dim)}
+.dash-link:hover{background:var(--bg-raised)}
+.dash-link.active{background:var(--accent); color:#fff}
+.dash-main{padding:32px 36px}
+.dash-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; flex-wrap:wrap; gap:12px}
+.dash-header h2{font-size:24px}
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:32px}
+.stat-card{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:20px}
+.stat-card b{font-family:var(--ff-mono); font-size:26px; display:block; margin-bottom:4px}
+.stat-card span{font-size:12.5px; color:var(--text-faint)}
+.table-wrap{background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden}
+table{width:100%; border-collapse:collapse; font-size:13.5px}
+th{text-align:left; padding:12px 16px; background:var(--bg-raised); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint)}
+td{padding:13px 16px; border-top:1px solid var(--border-soft)}
+.status-pill{font-size:11px; padding:3px 10px; border-radius:99px; font-weight:700}
+.status-pill.confirmed{background:rgba(59,130,246,.15); color:var(--blue)}
+.status-pill.pending{background:rgba(255,138,0,.15); color:#FF8A00}
+.status-pill.live{background:rgba(255,45,122,.15); color:var(--pink)}
+.row-actions{display:flex; gap:8px}
+.icon-action{width:28px; height:28px; border-radius:8px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center}
+.icon-action:hover{background:var(--bg-raised)}
+.empty-state{text-align:center; padding:60px 20px; color:var(--text-faint)}
+.empty-state h3{color:var(--text); margin-bottom:8px; font-size:18px}
+@media (max-width:900px){.dash-shell{grid-template-columns:1fr}.dash-sidebar{display:flex; flex-direction:row; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border-soft); padding:14px}.dash-main{padding:24px 18px}}
+
+/* ---------- Image upload grid (organizer form) ---------- */
+.upload-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:10px}
+.upload-slot{aspect-ratio:1; border:1.5px dashed var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-faint); overflow:hidden; position:relative}
+.upload-slot img{width:100%; height:100%; object-fit:cover}
+.upload-slot .rm{position:absolute; top:3px; right:3px; width:18px; height:18px; background:rgba(0,0,0,.6); color:#fff; border-radius:99px; font-size:11px; display:flex; align-items:center; justify-content:center}
+
+/* ---------- Skeleton loaders ---------- */
+.skel{background:linear-gradient(90deg, var(--bg-raised) 25%, var(--border-soft) 37%, var(--bg-raised) 63%); background-size:400% 100%; animation:skel-shine 1.4s ease infinite; border-radius:var(--radius-md)}
+@keyframes skel-shine{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.skel-card{height:250px}
+
+/* ---------- Toasts ---------- */
+.toast-root{position:fixed; bottom:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:10px}
+.toast{background:var(--bg-card); border:1px solid var(--border); box-shadow:var(--shadow-1); padding:13px 18px; border-radius:12px; font-size:13.5px; display:flex; align-items:center; gap:10px; animation:toast-in .2s ease; max-width:300px}
+.toast.success{border-left:3px solid var(--blue)}
+.toast.error{border-left:3px solid var(--pink)}
+@keyframes toast-in{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:translateY(0)}}
+
+/* ---------- Fade transition for page swap ---------- */
+.page-enter{animation:page-fade .28s ease}
+@keyframes page-fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:translateY(0)}}
+
+/* ---------- misc ---------- */
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center}
+@media (max-width:800px){.two-col{grid-template-columns:1fr}.detail-layout{grid-template-columns:1fr}}
+.center-empty{display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:80px 20px; color:var(--text-faint)}
+.divider{height:1px; background:var(--border-soft); margin:8px 0}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important}}
+
+</style>
+</head>
+<body>
+
+<div id="toast-root" class="toast-root"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <button class="brand" data-nav="home" aria-label="bebo home">
+      <span class="brand-mark">be<span class="brand-dot">•</span>bo</span>
+    </button>
+
+    <div class="nav-links">
+      <button class="nav-link" data-nav="events">Events</button>
+      <button class="nav-link" data-nav="trips">Trips</button>
+      <button class="nav-link" data-nav="organizers">Organizers</button>
+    </div>
+
+    <div class="nav-search">
+      <input id="nav-search-input" type="text" placeholder="Search events, trips, cities, venues…" autocomplete="off">
+      <div id="nav-search-suggest" class="search-suggest hidden"></div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark">
+        <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v1M12 20v1M4.2 4.2l.7.7M18.4 18.4l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M18.4 5.6l.7-.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+      <button class="icon-btn" id="wishlist-btn" aria-label="Wishlist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 20.5s-7.5-4.6-10-9.3C.4 8 2 4.5 5.5 4c2-.3 3.8.7 6.5 3.2C14.7 4.7 16.5 3.7 18.5 4c3.5.5 5.1 4 3.5 7.2-2.5 4.7-10 9.3-10 9.3z" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span id="wishlist-count" class="badge hidden">0</span>
+      </button>
+      <button class="btn btn-ghost" data-nav="dashboard-business">For Organizers</button>
+      <button class="btn btn-primary" id="auth-btn" data-action="open-auth">Sign In</button>
+      <button class="user-chip hidden" id="user-chip" data-nav="dashboard-user"></button>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <button class="mobile-link" data-nav="events">Events</button>
+    <button class="mobile-link" data-nav="trips">Trips</button>
+    <button class="mobile-link" data-nav="organizers">Organizers</button>
+    <button class="mobile-link" data-nav="dashboard-business">For Organizers</button>
+    <button class="mobile-link" data-nav="dashboard-user">My Account</button>
+  </div>
+</nav>
+
+<main id="app"></main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <span class="brand-mark small">be<span class="brand-dot">•</span>bo</span>
+      <p>Local nights and long roads, booked in one place.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <button class="footer-link" data-nav="events">Events near you</button>
+      <button class="footer-link" data-nav="trips">Trip packages</button>
+      <button class="footer-link" data-nav="organizers">Organizers</button>
+    </div>
+    <div class="footer-col">
+      <h4>Business</h4>
+      <button class="footer-link" data-nav="dashboard-business">List on bebo</button>
+      <button class="footer-link" data-nav="dashboard-business">Organizer dashboard</button>
+    </div>
+    <div class="footer-col">
+      <h4>Get updates</h4>
+      <p class="footer-note">Weekend picks, once a week. No spam.</p>
+      <form class="newsletter-form" id="newsletter-form">
+        <input type="email" placeholder="you@email.com" required>
+        <button type="submit">Join</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 bebo. A demo product — no real payments or accounts.</div>
+</footer>
+
+<div class="modal-backdrop hidden" id="modal-backdrop"></div>
+<div class="modal hidden" id="auth-modal"></div>
+<div class="modal hidden" id="booking-modal"></div>
+
+<script id="app-script">
+/* ============================================================
+   bebo — demo frontend. All data is mock / in-memory only.
+   No real backend, auth, or payments are wired up.
+   ============================================================ */
+
+/* ---------------- DATA ---------------- */
+const IMG = (seed,w=800,h=520)=>`https://picsum.photos/seed/${seed}/${w}/${h}`;
+
+const ORGANIZERS = [
+  {id:'org1', name:'Nightframe Collective', type:'Nightlife', rating:4.8, events:34, letter:'NF'},
+  {id:'org2', name:'Wanderlust Trails', type:'Travel', rating:4.9, events:21, letter:'WT'},
+  {id:'org3', name:'Basement Sessions', type:'Nightlife', rating:4.6, events:19, letter:'BS'},
+  {id:'org4', name:'Highland Escapes', type:'Travel', rating:4.7, events:15, letter:'HE'},
+  {id:'org5', name:'Sunset Social', type:'Nightlife', rating:4.5, events:27, letter:'SS'},
+  {id:'org6', name:'Coastal Roams', type:'Travel', rating:4.8, events:12, letter:'CR'},
+];
+
+const EVENTS = [
+  {id:'ev1', kind:'event', title:'Neon Rooftop — House & Disco Night', tags:['Music','Club','Paid','Today'], city:'Aligarh', venue:'Skyline Terrace', date:'2026-07-10', time:'9:30 PM', distanceKm:2.1, price:899, isFree:false, organizerId:'org1', image:IMG('neon1'), gallery:[IMG('neon1a'),IMG('neon1b'),IMG('neon1c')], capacity:300, seatsLeft:64, description:"A rooftop night built around deep house and disco edits, with the city skyline as backdrop. Expect a warm crowd, strong sound, and a lineup that builds slowly instead of front-loading the energy.", schedule:[{t:'9:30 PM',d:'Doors + welcome drinks'},{t:'10:30 PM',d:'Warm-up set'},{t:'12:00 AM',d:'Headline set'},{t:'2:00 AM',d:'Last call'}]},
+  {id:'ev2', kind:'event', title:'Bass Basement — Underground Techno', tags:['Music','DJ','Club','Paid'], city:'Aligarh', venue:'The Basement', date:'2026-07-11', time:'11:00 PM', distanceKm:4.6, price:1299, isFree:false, organizerId:'org3', image:IMG('bass1'), gallery:[IMG('bass1a'),IMG('bass1b')], capacity:180, seatsLeft:22, description:"Raw, low-lit, and loud. Bass Basement runs a tight techno lineup for people who came to dance and not much else. Limited capacity keeps the floor from ever feeling diluted.", schedule:[{t:'11:00 PM',d:'Doors open'},{t:'12:30 AM',d:'Main set'},{t:'3:00 AM',d:'Close'}]},
+  {id:'ev3', kind:'event', title:'Sunset Social — Free Rooftop Mixer', tags:['Free Events','Club','This Weekend'], city:'Aligarh', venue:'Cloud9 Lounge', date:'2026-07-12', time:'6:00 PM', distanceKm:1.3, price:0, isFree:true, organizerId:'org5', image:IMG('sunset1'), gallery:[IMG('sunset1a'),IMG('sunset1b')], capacity:250, seatsLeft:118, description:"A relaxed, free-entry evening for the weekend crowd — golden-hour views, a light DJ set, and a menu built for sharing. RSVP holds your spot but doesn't guarantee a table.", schedule:[{t:'6:00 PM',d:'Doors + sunset hour'},{t:'8:00 PM',d:'DJ set begins'},{t:'11:00 PM',d:'Close'}]},
+  {id:'ev4', kind:'event', title:'Festival of Lights — Street Food & Music Fest', tags:['Festival','Food','Paid','This Weekend'], city:'Delhi', venue:'Open Grounds, Sector 21', date:'2026-07-12', time:'4:00 PM', distanceKm:112, price:499, isFree:false, organizerId:'org1', image:IMG('fest1'), gallery:[IMG('fest1a'),IMG('fest1b'),IMG('fest1c')], capacity:2000, seatsLeft:640, description:"A full-day outdoor festival pairing regional street food stalls with a rotating lineup across two stages. Come for the food, stay for the closing set.", schedule:[{t:'4:00 PM',d:'Gates open, food stalls live'},{t:'6:30 PM',d:'Stage A opens'},{t:'9:00 PM',d:'Headliner'}]},
+  {id:'ev5', kind:'event', title:'Vinyl & Wine — Jazz Club Evening', tags:['Music','Club','Paid'], city:'Aligarh', venue:'The Green Room', date:'2026-07-14', time:'8:00 PM', distanceKm:3.4, price:649, isFree:false, organizerId:'org3', image:IMG('jazz1'), gallery:[IMG('jazz1a'),IMG('jazz1b')], capacity:80, seatsLeft:31, description:"An intimate seated evening of vinyl-only jazz sets paired with a short natural-wine list. Small room, no phones policy during sets.", schedule:[{t:'8:00 PM',d:'Doors + first pour'},{t:'8:45 PM',d:'Set one'},{t:'10:00 PM',d:'Set two'}]},
+  {id:'ev6', kind:'event', title:'Free Community Jam — Open Mic Night', tags:['Free Events','Music','Today'], city:'Aligarh', venue:'Commons Courtyard', date:'2026-07-10', time:'7:00 PM', distanceKm:0.8, price:0, isFree:true, organizerId:'org5', image:IMG('jam1'), gallery:[IMG('jam1a'),IMG('jam1b')], capacity:120, seatsLeft:70, description:"An open floor for local musicians — sign up at the door, ten minutes each. Casual, unamplified for most acts, all ages welcome until 9pm.", schedule:[{t:'7:00 PM',d:'Sign-ups open'},{t:'7:30 PM',d:'Performances begin'},{t:'10:00 PM',d:'Close'}]},
+  {id:'ev7', kind:'event', title:'Warehouse 88 — Techno Marathon', tags:['DJ','Club','Paid','Tomorrow'], city:'Aligarh', venue:'Warehouse 88', date:'2026-07-11', time:'10:00 PM', distanceKm:6.2, price:1499, isFree:false, organizerId:'org1', image:IMG('ware1'), gallery:[IMG('ware1a'),IMG('ware1b')], capacity:400, seatsLeft:88, description:"Eight hours, one room, no breaks between sets. Warehouse 88 is built for people who want to stay till the lights come up.", schedule:[{t:'10:00 PM',d:'Doors'},{t:'11:30 PM',d:'Set rotation begins'},{t:'6:00 AM',d:'Sunrise closing set'}]},
+  {id:'ev8', kind:'event', title:'Acoustic Sundowners', tags:['Music','Free Events','This Weekend'], city:'Delhi', venue:'Riverside Deck', date:'2026-07-12', time:'5:30 PM', distanceKm:118, price:0, isFree:true, organizerId:'org5', image:IMG('acou1'), gallery:[IMG('acou1a'),IMG('acou1b')], capacity:200, seatsLeft:140, description:"Unplugged sets from local singer-songwriters as the sun goes down over the river. Free entry, food trucks on site.", schedule:[{t:'5:30 PM',d:'Doors'},{t:'6:00 PM',d:'First act'},{t:'8:30 PM',d:'Close'}]},
+];
+
+const TRIPS = [
+  {id:'tr1', kind:'trip', title:'Manali & Solang Valley Escape', tags:['Mountains','Adventure','Budget'], days:5, startDates:['2026-08-02','2026-08-16','2026-09-06'], pricePerPerson:12999, seatsAvailable:14, organizerId:'org4', pickup:'Delhi ISBT', image:IMG('manali1'), gallery:[IMG('manali1a'),IMG('manali1b'),IMG('manali1c')], highlights:['Solang Valley cable car','Old Manali café walk','River-side camping night','Rohtang viewpoint (weather permitting)'], included:['Hotel stay (4N)','Breakfast & dinner','AC coach travel','Local sightseeing','Trip guide'], excluded:['Lunch','Personal expenses','Adventure activity fees'], description:"Five days built around the classic Manali loop — valley views, a night of riverside camping, and enough free time to actually enjoy Old Manali instead of rushing through it.", itinerary:[{day:1,title:'Departure',desc:'Overnight coach from Delhi'},{day:2,title:'Arrival & Old Manali',desc:'Check-in, café walk, local market'},{day:3,title:'Solang Valley',desc:'Cable car, snow activities (seasonal), evening free'},{day:4,title:'Camping night',desc:'Riverside camp, bonfire, stargazing'},{day:5,title:'Return',desc:'Rohtang viewpoint stop, drive back to Delhi'}]},
+  {id:'tr2', kind:'trip', title:'Goa Beach & Nightlife Weekend', tags:['Beaches','Weekend Trips','Family'], days:3, startDates:['2026-07-24','2026-08-07'], pricePerPerson:8999, seatsAvailable:20, organizerId:'org6', pickup:'Goa Airport', image:IMG('goa1'), gallery:[IMG('goa1a'),IMG('goa1b')], highlights:['North Goa beach hopping','Sunset cruise','Curated club night','Flea market visit'], included:['Hotel stay (2N)','Breakfast','Airport transfers','Sunset cruise ticket'], excluded:['Flights','Club entry (discounted add-on)','Lunch & dinner'], description:"A short, high-density Goa weekend — beaches by day, a sunset cruise, and one properly curated night out, without trying to cram in more than three days can hold.", itinerary:[{day:1,title:'Arrival',desc:'Check-in, Baga & Calangute beach walk'},{day:2,title:'Cruise & club night',desc:'Sunset cruise, evening at a partner club'},{day:3,title:'Flea market & departure',desc:'Anjuna flea market, transfer to airport'}]},
+  {id:'tr3', kind:'trip', title:'Rishikesh Adventure & Yoga Retreat', tags:['Adventure','Religious','Budget'], days:4, startDates:['2026-08-01','2026-08-22'], pricePerPerson:7499, seatsAvailable:18, organizerId:'org4', pickup:'Haridwar Station', image:IMG('rishi1'), gallery:[IMG('rishi1a'),IMG('rishi1b')], highlights:['White-water rafting','Ganga Aarti at Triveni Ghat','Sunrise yoga sessions','Waterfall trek'], included:['Ashram-style stay (3N)','All meals (satvik)','Rafting session','Yoga sessions'], excluded:['Personal expenses','Optional bungee jump'], description:"Four days split evenly between adrenaline and stillness — a rafting run on the Ganga, sunrise yoga, and the evening Aarti that Rishikesh is known for.", itinerary:[{day:1,title:'Arrival',desc:'Check-in, evening Ganga Aarti'},{day:2,title:'Rafting day',desc:'Grade II-III rapids, riverside lunch'},{day:3,title:'Trek & yoga',desc:'Waterfall trek, evening yoga session'},{day:4,title:'Departure',desc:'Morning yoga, transfer to Haridwar'}]},
+  {id:'tr4', kind:'trip', title:'Udaipur Royal Luxury Getaway', tags:['Luxury','Family','Budget'], days:3, startDates:['2026-08-10','2026-09-01'], pricePerPerson:24999, seatsAvailable:9, organizerId:'org2', pickup:'Udaipur Airport', image:IMG('udai1'), gallery:[IMG('udai1a'),IMG('udai1b')], highlights:['Lake Pichola boat ride','City Palace private tour','Rooftop dinner with lake view','Heritage haveli stay'], included:['Heritage hotel stay (2N)','All meals','Private boat ride','Palace entry tickets'], excluded:['Flights','Spa treatments','Shopping'], description:"A compact, comfortable Udaipur trip built around the lake views and palace architecture the city is known for — heritage stay, private boat ride, and a rooftop dinner reserved in advance.", itinerary:[{day:1,title:'Arrival',desc:'Check-in, Lake Pichola boat ride'},{day:2,title:'City Palace',desc:'Private guided tour, rooftop dinner'},{day:3,title:'Leisure & departure',desc:'Free morning, transfer to airport'}]},
+  {id:'tr5', kind:'trip', title:'Spiti Valley Off-Road Adventure', tags:['Mountains','Adventure'], days:7, startDates:['2026-08-18'], pricePerPerson:18999, seatsAvailable:11, organizerId:'org4', pickup:'Shimla', image:IMG('spiti1'), gallery:[IMG('spiti1a'),IMG('spiti1b')], highlights:['Chandratal Lake camp','Key Monastery visit','Off-road Innova convoy','High-altitude village stays'], included:['Stays (6N) — mix of homestay & camp','All meals','Off-road vehicle','Oxygen support','Permits'], excluded:['Personal expenses','Travel insurance'], description:"A proper off-grid loop through Spiti — monastery villages, a night camped by Chandratal, and long drives through some of the starkest landscape in the Himalaya.", itinerary:[{day:1,title:'Shimla to Kalpa',desc:'Drive start, acclimatization stop'},{day:2,title:'Kalpa to Nako',desc:'Border road, first high village'},{day:3,title:'Nako to Kaza',desc:'Key Monastery en route'},{day:4,title:'Kaza local',desc:'Village visits, acclimatization day'},{day:5,title:'Chandratal camp',desc:'Drive in, evening at the lake'},{day:6,title:'Return towards Kalpa',desc:'Long drive day'},{day:7,title:'Kalpa to Shimla',desc:'Drop-off'}]},
+  {id:'tr6', kind:'trip', title:'Andaman Islands Family Beach Trip', tags:['Beaches','Family','Luxury'], days:5, startDates:['2026-08-05','2026-08-27'], pricePerPerson:27999, seatsAvailable:16, organizerId:'org6', pickup:'Port Blair Airport', image:IMG('andaman1'), gallery:[IMG('andaman1a'),IMG('andaman1b')], highlights:['Radhanagar Beach sunset','Glass-bottom boat ride','Cellular Jail light show','Snorkeling at Havelock'], included:['Resort stay (4N)','Breakfast & dinner','Ferry transfers','Snorkeling session'], excluded:['Flights','Scuba diving (optional add-on)','Lunch'], description:"An easy, family-friendly Andaman itinerary — island-hopping by ferry, one snorkeling session, and enough downtime that nobody comes back needing a vacation from the vacation.", itinerary:[{day:1,title:'Arrival Port Blair',desc:'Cellular Jail light show in the evening'},{day:2,title:'Havelock Island',desc:'Ferry transfer, Radhanagar Beach'},{day:3,title:'Snorkeling day',desc:'Guided snorkeling session, free beach time'},{day:4,title:'Neil Island',desc:'Day trip, glass-bottom boat ride'},{day:5,title:'Departure',desc:'Ferry back, transfer to airport'}]},
+  {id:'tr7', kind:'trip', title:'Kerala Backwaters Houseboat Trip', tags:['Family','Luxury','Weekend Trips'], days:3, startDates:['2026-07-25','2026-08-15'], pricePerPerson:15999, seatsAvailable:10, organizerId:'org2', pickup:'Kochi Airport', image:IMG('kerala1'), gallery:[IMG('kerala1a'),IMG('kerala1b')], highlights:['Overnight houseboat stay','Fort Kochi heritage walk','Traditional Kerala meals onboard','Village canal canoe ride'], included:['Houseboat stay (1N)','Hotel stay (1N)','All meals on houseboat','Canoe ride'], excluded:['Flights','Ayurveda spa (optional)'], description:"Two nights centered on the backwaters — one on a traditional houseboat with meals cooked onboard, plus a Fort Kochi walk to bookend the trip.", itinerary:[{day:1,title:'Kochi arrival',desc:'Fort Kochi heritage walk'},{day:2,title:'Houseboat',desc:'Board houseboat, canal cruise, onboard dinner'},{day:3,title:'Departure',desc:'Morning canoe ride, transfer to airport'}]},
+  {id:'tr8', kind:'trip', title:'Char Dham Pilgrimage Circuit', tags:['Religious','Budget'], days:9, startDates:['2026-08-12'], pricePerPerson:21999, seatsAvailable:22, organizerId:'org4', pickup:'Haridwar', image:IMG('chardham1'), gallery:[IMG('chardham1a'),IMG('chardham1b')], highlights:['Yamunotri & Gangotri darshan','Kedarnath temple visit','Badrinath temple visit','Guided pony/palki assistance'], included:['Hotel/dharamshala stay (8N)','All meals','AC coach + local transport','Guide & pony assistance coordination'], excluded:['Personal expenses','Helicopter tickets (optional)'], description:"The classic nine-day Char Dham loop covering all four shrines, paced to leave room for the high-altitude legs of the journey rather than rushing between temples.", itinerary:[{day:1,title:'Departure',desc:'Haridwar to Barkot'},{day:2,title:'Yamunotri',desc:'Darshan, return to Barkot'},{day:3,title:'Gangotri route',desc:'Drive to Uttarkashi'},{day:4,title:'Gangotri darshan',desc:'Temple visit, drive to Guptkashi'},{day:5,title:'Kedarnath trek',desc:'Trek/pony to Kedarnath'},{day:6,title:'Kedarnath darshan',desc:'Temple visit, descend'},{day:7,title:'Badrinath route',desc:'Drive to Badrinath'},{day:8,title:'Badrinath darshan',desc:'Temple visit'},{day:9,title:'Return',desc:'Drive back to Haridwar'}]},
+];
+
+const TESTIMONIALS = [
+  {name:'Ritika Malhotra', role:'Booked 3 events', quote:"Found a rooftop night two streets from my flat that I'd never have heard of otherwise. The distance filter is what sold me.", rating:5},
+  {name:'Aman Verma', role:'Booked Spiti Valley trip', quote:"The itinerary page told me exactly what was and wasn't included, so there were no surprises on day one.", rating:5},
+  {name:'Sana Iqbal', role:'Organizer, Basement Sessions', quote:"Listing an event takes less time than posting on social media, and I can see availability update live.", rating:4},
+  {name:'Devansh Rao', role:'Booked Goa weekend', quote:"Booked a last-minute weekend trip in about four minutes on my phone, including the seat count check.", rating:5},
+];
+
+const FAQS = [
+  {q:'How do I know an event or trip listing is legitimate?', a:'Every organizer completes a verification step before their first listing goes live, and their profile shows total events hosted and average rating from past bookings.'},
+  {q:'Can I cancel or change my booking?', a:'Cancellation windows are set per listing by the organizer and shown on the booking page before you confirm — check the summary panel for the exact policy.'},
+  {q:'Is payment handled on bebo?', a:'This is a demo build, so no real payment is processed — the booking flow shows exactly what a real checkout would look like, cost breakdown included.'},
+  {q:'How does the distance filter work?', a:'It compares the event location to your device location (or a city you set manually) and sorts or filters listings within the radius you choose.'},
+];
+
+const CATEGORIES = [
+  {emo:'🎶', label:'Music', kind:'event'},
+  {emo:'🎧', label:'DJ', kind:'event'},
+  {emo:'🥂', label:'Club', kind:'event'},
+  {emo:'🎪', label:'Festival', kind:'event'},
+  {emo:'⛰️', label:'Mountains', kind:'trip'},
+  {emo:'🏖️', label:'Beaches', kind:'trip'},
+  {emo:'🧗', label:'Adventure', kind:'trip'},
+  {emo:'👑', label:'Luxury', kind:'trip'},
+];
+
+const EVENT_FILTERS = ['Today','Tomorrow','This Weekend','Music','DJ','Club','Festival','Food','Free Events','Paid Events'];
+const TRIP_FILTERS = ['Mountains','Beaches','Adventure','Religious','Family','Luxury','Budget','Weekend Trips'];
+
+/* ---------------- STATE ---------------- */
+const state = {
+  theme: 'dark',
+  route: {name:'home', params:{}},
+  user: null, // {name, email, isOrganizer}
+  wishlist: [], // {kind,id}
+  bookings: [], // {id, kind, itemId, title, qty, date, total, status, createdAt}
+  myListings: [ // organizer's own listings — seeded for demo realism
+    {id:'my1', kind:'event', title:'Retro Vinyl Night', category:'Music', date:'2026-07-18', time:'8:00 PM', price:599, capacity:150, seatsLeft:150, status:'live', image:IMG('retro1')},
+  ],
+  eventFilters: new Set(),
+  tripFilters: new Set(),
+  searchQuery: '',
+};
+
+let events = [...EVENTS];
+let trips = [...TRIPS];
+
+/* ---------------- UTILS ---------------- */
+function fmt(n){ return '₹' + Number(n).toLocaleString('en-IN'); }
+function fmtDate(iso){ const d=new Date(iso+'T00:00:00'); return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+function orgById(id){ return ORGANIZERS.find(o=>o.id===id); }
+function eventById(id){ return events.find(e=>e.id===id) || state.myListings.find(e=>e.id===id); }
+function tripById(id){ return trips.find(t=>t.id===id) || state.myListings.find(t=>t.id===id); }
+function uid(prefix){ return prefix + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function toast(msg, type='success'){
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span>${type==='success'?'✅':'⚠️'}</span><span>${esc(msg)}</span>`;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2800);
+}
+
+function navigate(name, params={}){
+  state.route = {name, params};
+  window.scrollTo({top:0, behavior:'smooth'});
+  closeMobileMenu();
+  render();
+}
+
+function closeMobileMenu(){ document.getElementById('mobile-menu').classList.remove('open'); }
+
+function toggleWishlist(kind, id){
+  const idx = state.wishlist.findIndex(w=>w.kind===kind && w.id===id);
+  if(idx>-1){ state.wishlist.splice(idx,1); toast('Removed from saved'); }
+  else { state.wishlist.push({kind,id}); toast('Saved to wishlist'); }
+  updateWishlistBadge();
+  render();
+}
+function isSaved(kind,id){ return state.wishlist.some(w=>w.kind===kind && w.id===id); }
+function updateWishlistBadge(){
+  const el = document.getElementById('wishlist-count');
+  el.textContent = state.wishlist.length;
+  el.classList.toggle('hidden', state.wishlist.length===0);
+}
+
+/* ---------------- COMPONENTS ---------------- */
+function ticketCard(item){
+  const org = orgById(item.organizerId);
+  const isEvent = item.kind==='event';
+  const priceLabel = isEvent ? (item.isFree? 'Free' : fmt(item.price)) : fmt(item.pricePerPerson);
+  const priceSuffix = isEvent ? '' : '<small>/person</small>';
+  const meta = isEvent
+    ? `<span>📅 ${fmtDate(item.date)}</span><span>📍 ${item.distanceKm} km away</span>`
+    : `<span>🗓️ ${item.days} days</span><span>🎟️ ${item.seatsAvailable} seats left</span>`;
+  return `
+  <div class="ticket-card">
+    <div class="tc-media">
+      <img src="${item.image}" alt="${esc(item.title)}" loading="lazy">
+      <span class="tc-kind ${item.kind}">${isEvent?'Event':'Trip'}</span>
+      <button class="tc-save ${isSaved(item.kind,item.id)?'saved':''}" onclick="event.stopPropagation(); app.toggleWishlist('${item.kind}','${item.id}')" aria-label="Save">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="${isSaved(item.kind,item.id)?'currentColor':'none'}"><path d="M12 20.5s-7.5-4.6-10-9.3C.4 8 2 4.5 5.5 4c2-.3 3.8.7 6.5 3.2C14.7 4.7 16.5 3.7 18.5 4c3.5.5 5.1 4 3.5 7.2-2.5 4.7-10 9.3-10 9.3z" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+    <div class="tc-body" onclick="app.${isEvent?'viewEvent':'viewTrip'}('${item.id}')" style="cursor:pointer">
+      <div class="tc-title">${esc(item.title)}</div>
+      <div class="tc-meta">${meta}</div>
+      <div class="tc-org">by ${org?org.name:'bebo Partner'}</div>
+    </div>
+    <div class="tc-stub">
+      <span class="tc-price">${priceLabel}${priceSuffix}</span>
+      <button class="tc-cta" onclick="app.${isEvent?'viewEvent':'viewTrip'}('${item.id}')">${isEvent?'Book Now':'View Package'}</button>
+    </div>
+  </div>`;
+}
+
+function orgCard(o){
+  return `<div class="org-card">
+    <div class="org-avatar">${o.letter}</div>
+    <h4>${esc(o.name)}</h4>
+    <p>${o.type} · ★ ${o.rating} · ${o.events} events</p>
+  </div>`;
+}
+
+/* ---------------- RENDER: ROUTER ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  const r = state.route;
+  let html = '';
+  if(r.name==='home') html = viewHome();
+  else if(r.name==='events') html = viewEvents();
+  else if(r.name==='trips') html = viewTrips();
+  else if(r.name==='organizers') html = viewOrganizers();
+  else if(r.name==='event-detail') html = viewEventDetail(r.params.id);
+  else if(r.name==='trip-detail') html = viewTripDetail(r.params.id);
+  else if(r.name==='booking') html = viewBookingPage(r.params.kind, r.params.id);
+  else if(r.name==='dashboard-business') html = viewDashboardBusiness();
+  else if(r.name==='dashboard-user') html = viewDashboardUser();
+  else html = viewHome();
+
+  app.innerHTML = `<div class="page-enter">${html}</div>`;
+  afterRender();
+}
+
+function afterRender(){
+  // FAQ toggles
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q')?.addEventListener('click', ()=> item.classList.toggle('open'));
+  });
+  // nav active states
+  document.querySelectorAll('.dash-link').forEach(l=>{
+    l.classList.toggle('active', l.dataset.section === (state.route.params.section||'overview'));
+  });
+  updateWishlistBadge();
+}
+
+/* ---------------- HOME ---------------- */
+function viewHome(){
+  const nearby = events.slice(0,4);
+  const trending = events.filter(e=>e.tags.includes('Club')||e.tags.includes('Festival')).slice(0,5);
+  const popularTrips = trips.slice(0,5);
+  const weekend = [...events, ...trips].filter(x=>x.tags?.includes('This Weekend')||x.tags?.includes('Weekend Trips')).slice(0,4);
+
+  return `
+  <section class="hero">
+    <div class="hero-bg-glow"></div>
+    <div class="container hero-inner">
+      <div>
+        <span class="hero-eyebrow">Local nights · long roads</span>
+        <h1>Find tonight's <span class="hl-pink">party</span>, plan next month's <span class="hl-blue">trip</span>.</h1>
+        <p class="lead">bebo brings nearby events, parties and curated travel packages into one clean, fast place to browse and book.</p>
+        <div class="hero-search">
+          <input id="hero-search-input" type="text" placeholder="Search 'rooftop party', 'Goa weekend', 'techno tonight'…">
+          <button class="btn btn-primary" onclick="app.runHeroSearch()">Search</button>
+        </div>
+        <div class="hero-tags">
+          <button class="hero-tag" onclick="app.quickFilter('event','Today')">Tonight</button>
+          <button class="hero-tag" onclick="app.quickFilter('event','Free Events')">Free events</button>
+          <button class="hero-tag" onclick="app.quickFilter('trip','Weekend Trips')">Weekend trips</button>
+          <button class="hero-tag" onclick="app.quickFilter('trip','Mountains')">Mountains</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${events.length+trips.length}+</b><span>Live listings</span></div>
+          <div class="hero-stat"><b>${ORGANIZERS.length}</b><span>Verified organizers</span></div>
+          <div class="hero-stat"><b>4.7★</b><span>Avg. rating</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="float-card fc1"><img src="${IMG('heroA')}" alt=""><span class="fc-tag">Tonight · Rooftop</span></div>
+        <div class="float-card fc2"><img src="${IMG('heroB')}" alt=""><span class="fc-tag">5D · Manali</span></div>
+        <div class="float-card fc3"><img src="${IMG('heroC')}" alt=""><span class="fc-tag">3D · Goa</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="cat-rail">
+      ${CATEGORIES.map(c=>`<button class="cat-chip" onclick="app.quickFilter('${c.kind}','${c.label}')"><span class="emo">${c.emo}</span><span class="label">${c.label}</span></button>`).join('')}
+    </div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head">
+      <div><span class="eyebrow">Near you</span><h2>Nearby events</h2></div>
+      <button class="see-all" data-nav="events">See all events →</button>
+    </div>
+    <div class="rail">${nearby.map(ticketCard).join('')}</div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head">
+      <div><span class="eyebrow">Right now</span><h2>Trending parties</h2></div>
+      <button class="see-all" data-nav="events">Explore parties →</button>
+    </div>
+    <div class="rail">${trending.map(ticketCard).join('')}</div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head">
+      <div><span class="eyebrow">Plan ahead</span><h2>Popular trips</h2></div>
+      <button class="see-all" data-nav="trips">See all trips →</button>
+    </div>
+    <div class="rail">${popularTrips.map(ticketCard).join('')}</div>
+  </section>
+
+  ${weekend.length? `
+  <section class="section container" style="padding-top:0">
+    <div class="section-head">
+      <div><span class="eyebrow">This weekend</span><h2>Weekend getaways</h2></div>
+    </div>
+    <div class="rail">${weekend.map(ticketCard).join('')}</div>
+  </section>` : ''}
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head">
+      <div><span class="eyebrow">Trusted hosts</span><h2>Featured organizers</h2></div>
+      <button class="see-all" data-nav="organizers">All organizers →</button>
+    </div>
+    <div class="rail">${ORGANIZERS.map(orgCard).join('')}</div>
+  </section>
+
+  <section class="section container" style="padding-top:0">
+    <div class="section-head"><div><span class="eyebrow">Word on the street</span><h2>What people are saying</h2></div></div>
+    <div class="rail">${TESTIMONIALS.map(t=>`
+      <div class="testi-card">
+        <div class="testi-stars">${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</div>
+        <p class="testi-quote">"${esc(t.quote)}"</p>
+        <div class="testi-who"><div class="avatar">${t.name[0]}</div><div><b>${esc(t.name)}</b><span>${esc(t.role)}</span></div></div>
+      </div>`).join('')}</div>
+  </section>
+
+  <section class="section container" style="padding-top:0; max-width:760px">
+    <div class="section-head"><div><h2>Frequently asked</h2></div></div>
+    ${FAQS.map(f=>`
+      <div class="faq-item">
+        <button class="faq-q">${esc(f.q)} <span class="chev">⌄</span></button>
+        <div class="faq-a"><p>${esc(f.a)}</p></div>
+      </div>`).join('')}
+  </section>
+  `;
+}
+
+/* ---------------- EVENTS PAGE ---------------- */
+function matchesFilters(item, filterSet){
+  if(filterSet.size===0) return true;
+  const tags = new Set(item.tags||[]);
+  if(item.kind==='event' && item.isFree && filterSet.has('Free Events')) return true;
+  if(item.kind==='event' && !item.isFree && filterSet.has('Paid Events') && [...filterSet].every(f=>f==='Paid Events'||tags.has(f))) {/* fallthrough below handles combined */}
+  for(const f of filterSet){
+    if(f==='Free Events'){ if(!item.isFree) return false; continue; }
+    if(f==='Paid Events'){ if(item.isFree) return false; continue; }
+    if(!tags.has(f)) return false;
+  }
+  return true;
+}
+
+function viewEvents(){
+  const q = state.searchQuery.toLowerCase();
+  let list = events.filter(e=> matchesFilters(e, state.eventFilters) && (!q || e.title.toLowerCase().includes(q) || e.city.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q)));
+  return `
+  <div class="container">
+    <div class="page-head">
+      <h1>Discover events & parties</h1>
+      <p>Filter by timing, vibe, or budget — everything updates live.</p>
+    </div>
+    <div class="filters-bar">
+      ${EVENT_FILTERS.map(f=>`<button class="filter-chip ${state.eventFilters.has(f)?'active':''}" onclick="app.toggleEventFilter('${f}')">${f}</button>`).join('')}
+    </div>
+    <div class="results-row"><span>${list.length} event${list.length!==1?'s':''} found</span></div>
+    <div class="listing-layout">
+      <aside class="sidebar-filters">
+        <div class="sf-group"><h5>Category</h5>
+          ${['Music','DJ','Club','Festival','Food'].map(f=>`<label class="sf-opt"><input type="checkbox" ${state.eventFilters.has(f)?'checked':''} onchange="app.toggleEventFilter('${f}')"> ${f}</label>`).join('')}
+        </div>
+        <div class="sf-group"><h5>Price</h5>
+          <label class="sf-opt"><input type="checkbox" ${state.eventFilters.has('Free Events')?'checked':''} onchange="app.toggleEventFilter('Free Events')"> Free</label>
+          <label class="sf-opt"><input type="checkbox" ${state.eventFilters.has('Paid Events')?'checked':''} onchange="app.toggleEventFilter('Paid Events')"> Paid</label>
+        </div>
+        <div class="sf-group"><h5>Timing</h5>
+          ${['Today','Tomorrow','This Weekend'].map(f=>`<label class="sf-opt"><input type="checkbox" ${state.eventFilters.has(f)?'checked':''} onchange="app.toggleEventFilter('${f}')"> ${f}</label>`).join('')}
+        </div>
+        ${state.eventFilters.size?`<button class="btn btn-ghost" style="font-size:12.5px;padding:8px" onclick="app.clearEventFilters()">Clear filters</button>`:''}
+      </aside>
+      <div>
+        ${list.length? `<div class="grid">${list.map(ticketCard).join('')}</div>` : emptyState('No events match your filters', 'Try clearing a filter or searching a different area.')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- TRIPS PAGE ---------------- */
+function viewTrips(){
+  const q = state.searchQuery.toLowerCase();
+  let list = trips.filter(t=> matchesFilters(t, state.tripFilters) && (!q || t.title.toLowerCase().includes(q) || t.pickup.toLowerCase().includes(q)));
+  return `
+  <div class="container">
+    <div class="page-head">
+      <h1>Browse trip packages</h1>
+      <p>Mountains, beaches, and everything between — priced per person, all-inclusive where it counts.</p>
+    </div>
+    <div class="filters-bar">
+      ${TRIP_FILTERS.map(f=>`<button class="filter-chip ${state.tripFilters.has(f)?'active':''}" onclick="app.toggleTripFilter('${f}')">${f}</button>`).join('')}
+    </div>
+    <div class="results-row"><span>${list.length} package${list.length!==1?'s':''} found</span></div>
+    <div class="listing-layout">
+      <aside class="sidebar-filters">
+        <div class="sf-group"><h5>Style</h5>
+          ${['Mountains','Beaches','Adventure','Religious'].map(f=>`<label class="sf-opt"><input type="checkbox" ${state.tripFilters.has(f)?'checked':''} onchange="app.toggleTripFilter('${f}')"> ${f}</label>`).join('')}
+        </div>
+        <div class="sf-group"><h5>Budget</h5>
+          ${['Budget','Luxury'].map(f=>`<label class="sf-opt"><input type="checkbox" ${state.tripFilters.has(f)?'checked':''} onchange="app.toggleTripFilter('${f}')"> ${f}</label>`).join('')}
+        </div>
+        <div class="sf-group"><h5>Duration</h5>
+          ${['Weekend Trips','Family'].map(f=>`<label class="sf-opt"><input type="checkbox" ${state.tripFilters.has(f)?'checked':''} onchange="app.toggleTripFilter('${f}')"> ${f}</label>`).join('')}
+        </div>
+        ${state.tripFilters.size?`<button class="btn btn-ghost" style="font-size:12.5px;padding:8px" onclick="app.clearTripFilters()">Clear filters</button>`:''}
+      </aside>
+      <div>
+        ${list.length? `<div class="grid">${list.map(ticketCard).join('')}</div>` : emptyState('No trips match your filters', 'Try a different style or clear a filter.')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewOrganizers(){
+  return `<div class="container">
+    <div class="page-head"><h1>Organizers on bebo</h1><p>Verified hosts running events, parties, and trip packages.</p></div>
+    <div class="section" style="padding-top:24px">
+      <div class="grid">${ORGANIZERS.map(o=>`
+        <div class="ticket-card" style="padding:24px; align-items:center; text-align:center; gap:10px; display:flex; flex-direction:column">
+          <div class="org-avatar" style="width:64px;height:64px;font-size:18px">${o.letter}</div>
+          <div class="tc-title">${esc(o.name)}</div>
+          <div class="tc-meta">${o.type} · ★ ${o.rating}</div>
+          <div class="tc-org">${o.events} listings hosted</div>
+        </div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function emptyState(title, sub){
+  return `<div class="empty-state"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>`;
+}
+
+/* ---------------- EVENT DETAIL ---------------- */
+function viewEventDetail(id){
+  const e = eventById(id);
+  if(!e) return emptyState('Event not found','It may have been removed by the organizer.');
+  const org = orgById(e.organizerId);
+  const related = events.filter(x=>x.id!==e.id && x.tags.some(t=>e.tags.includes(t))).slice(0,3);
+  return `
+  <div class="container">
+    <div class="detail-hero">
+      <img src="${e.image}" alt="${esc(e.title)}">
+      <div class="dh-overlay">
+        <div>
+          <span class="dh-tag" style="background:var(--pink)">${e.tags[0]||'Event'}</span>
+          <h1>${esc(e.title)}</h1>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-strip">${e.gallery.map(g=>`<img src="${g}" alt="">`).join('')}</div>
+    <div class="detail-layout">
+      <div>
+        <div class="detail-block">
+          <h3>About this event</h3>
+          <p>${esc(e.description)}</p>
+          <div class="chip-row">${e.tags.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+        </div>
+        <div class="detail-block">
+          <h3>Schedule</h3>
+          ${e.schedule.map(s=>`<div class="itinerary-day"><b>${s.t}</b>${esc(s.d)}</div>`).join('')}
+        </div>
+        <div class="detail-block">
+          <h3>Location</h3>
+          <div class="map-embed">📍 <span>${esc(e.venue)}, ${esc(e.city)}</span><span style="font-size:11.5px">${e.distanceKm} km from your location</span></div>
+        </div>
+        <div class="detail-block">
+          <h3>Organizer</h3>
+          <div class="org-card" style="width:auto; text-align:left; display:flex; align-items:center; gap:14px; flex-direction:row">
+            <div class="org-avatar" style="margin:0">${org?.letter||'BE'}</div>
+            <div><h4 style="margin-bottom:2px">${org?.name||'bebo Partner'}</h4><p>${org?.type||''} · ★ ${org?.rating||'4.5'} · ${org?.events||0} events hosted</p></div>
+          </div>
+        </div>
+        <div class="detail-block">
+          <h3>Reviews</h3>
+          ${sampleReviews(e.id).map(r=>`
+            <div class="review-item">
+              <div class="review-top"><b>${esc(r.user)}</b><span class="review-stars">${'★'.repeat(r.rating)}</span></div>
+              <p>${esc(r.text)}</p>
+            </div>`).join('')}
+        </div>
+        ${related.length?`
+        <div class="detail-block">
+          <h3>Related events</h3>
+          <div class="rail">${related.map(ticketCard).join('')}</div>
+        </div>`:''}
+      </div>
+      <div class="book-panel">
+        <h4>${e.isFree?'Free entry':'Ticket price'}</h4>
+        <div class="bp-row"><span>Price per ticket</span><span>${e.isFree?'Free':fmt(e.price)}</span></div>
+        <div class="bp-row"><span>Seats left</span><span>${e.seatsLeft} / ${e.capacity}</span></div>
+        <div class="bp-row"><span>Date & time</span><span>${fmtDate(e.date)}, ${e.time}</span></div>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" onclick="app.startBooking('event','${e.id}')">Book Ticket</button>
+        <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="app.toggleWishlist('event','${e.id}')">${isSaved('event',e.id)?'♥ Saved':'♡ Save for later'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function sampleReviews(id){
+  const pool = [
+    {user:'Kabir S.', rating:5, text:'Exactly as described — great sound system and the crowd was easy to be around.'},
+    {user:'Meher A.', rating:4, text:'Good night overall, entry line moved a bit slow but worth the wait.'},
+    {user:'Priyansh T.', rating:5, text:'Second time booking through bebo for this organizer, consistently well run.'},
+  ];
+  return pool;
+}
+
+/* ---------------- TRIP DETAIL ---------------- */
+function viewTripDetail(id){
+  const t = tripById(id);
+  if(!t) return emptyState('Trip not found','It may have been removed by the organizer.');
+  const org = orgById(t.organizerId);
+  const related = trips.filter(x=>x.id!==t.id && x.tags.some(tag=>t.tags.includes(tag))).slice(0,3);
+  return `
+  <div class="container">
+    <div class="detail-hero">
+      <img src="${t.image}" alt="${esc(t.title)}">
+      <div class="dh-overlay">
+        <div>
+          <span class="dh-tag" style="background:var(--blue)">${t.tags[0]||'Trip'}</span>
+          <h1>${esc(t.title)}</h1>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-strip">${t.gallery.map(g=>`<img src="${g}" alt="">`).join('')}</div>
+    <div class="detail-layout">
+      <div>
+        <div class="detail-block">
+          <h3>Overview</h3>
+          <p>${esc(t.description)}</p>
+          <div class="chip-row">${t.tags.map(tag=>`<span class="pill">${tag}</span>`).join('')}</div>
+        </div>
+        <div class="detail-block">
+          <h3>Highlights</h3>
+          <div class="chip-row">${t.highlights.map(h=>`<span class="pill">${esc(h)}</span>`).join('')}</div>
+        </div>
+        <div class="detail-block">
+          <h3>Itinerary</h3>
+          ${t.itinerary.map(d=>`<div class="itinerary-day"><b>Day ${d.day} — ${esc(d.title)}</b>${esc(d.desc)}</div>`).join('')}
+        </div>
+        <div class="detail-block two-col">
+          <div><h3>Included</h3><div class="chip-row">${t.included.map(i=>`<span class="pill">✓ ${esc(i)}</span>`).join('')}</div></div>
+          <div><h3>Excluded</h3><div class="chip-row">${t.excluded.map(i=>`<span class="pill">✕ ${esc(i)}</span>`).join('')}</div></div>
+        </div>
+        <div class="detail-block">
+          <h3>Pickup location</h3>
+          <div class="map-embed">📍 <span>${esc(t.pickup)}</span></div>
+        </div>
+        <div class="detail-block">
+          <h3>Organizer</h3>
+          <div class="org-card" style="width:auto; text-align:left; display:flex; align-items:center; gap:14px; flex-direction:row">
+            <div class="org-avatar" style="margin:0">${org?.letter||'BE'}</div>
+            <div><h4 style="margin-bottom:2px">${org?.name||'bebo Partner'}</h4><p>${org?.type||''} · ★ ${org?.rating||'4.5'} · ${org?.events||0} trips hosted</p></div>
+          </div>
+        </div>
+        <div class="detail-block">
+          <h3>Reviews</h3>
+          ${sampleReviews(t.id).map(r=>`
+            <div class="review-item">
+              <div class="review-top"><b>${esc(r.user)}</b><span class="review-stars">${'★'.repeat(r.rating)}</span></div>
+              <p>${esc(r.text)}</p>
+            </div>`).join('')}
+        </div>
+        ${related.length?`
+        <div class="detail-block">
+          <h3>You might also like</h3>
+          <div class="rail">${related.map(ticketCard).join('')}</div>
+        </div>`:''}
+      </div>
+      <div class="book-panel">
+        <h4>Package price</h4>
+        <div class="bp-row"><span>Per person</span><span>${fmt(t.pricePerPerson)}</span></div>
+        <div class="bp-row"><span>Duration</span><span>${t.days} days</span></div>
+        <div class="bp-row"><span>Seats available</span><span>${t.seatsAvailable}</span></div>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" onclick="app.startBooking('trip','${t.id}')">Book Package</button>
+        <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="app.toggleWishlist('trip','${t.id}')">${isSaved('trip',t.id)?'♥ Saved':'♡ Save for later'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- BOOKING PAGE ---------------- */
+let bookingDraft = {kind:null, id:null, qty:1, dateIdx:0, coupon:''};
+
+function viewBookingPage(kind, id){
+  const item = kind==='event' ? eventById(id) : tripById(id);
+  if(!item) return emptyState('Item not found','This listing may no longer be available.');
+  if(bookingDraft.id!==id){ bookingDraft = {kind, id, qty:1, dateIdx:0, coupon:''}; }
+  const unitPrice = kind==='event' ? (item.isFree?0:item.price) : item.pricePerPerson;
+  const subtotal = unitPrice * bookingDraft.qty;
+  const discount = bookingDraft.coupon.toUpperCase()==='BEBO10' ? Math.round(subtotal*0.1) : 0;
+  const total = subtotal - discount;
+  const dateOptions = kind==='trip' ? item.startDates : [item.date];
+
+  return `
+  <div class="container" style="max-width:900px">
+    <div class="page-head"><h1>Complete your booking</h1><p>${esc(item.title)}</p></div>
+    <div class="detail-layout" style="grid-template-columns:1fr 320px">
+      <div>
+        <div class="detail-block">
+          <h3>${kind==='event'?'Number of tickets':'Number of travelers'}</h3>
+          <div class="stepper">
+            <button onclick="app.changeQty(-1)">−</button>
+            <span>${bookingDraft.qty}</span>
+            <button onclick="app.changeQty(1)">+</button>
+          </div>
+          <p class="avail-note">${kind==='event'? item.seatsLeft : item.seatsAvailable} seats currently available</p>
+        </div>
+        <div class="detail-block">
+          <h3>${kind==='trip'?'Select travel date':'Event date'}</h3>
+          ${kind==='trip' ? `
+          <select class="filter-select" onchange="app.setDateIdx(this.selectedIndex)">
+            ${dateOptions.map((d,i)=>`<option ${i===bookingDraft.dateIdx?'selected':''}>${fmtDate(d)}</option>`).join('')}
+          </select>` : `<p>${fmtDate(item.date)} · ${item.time}</p>`}
+        </div>
+        <div class="detail-block">
+          <h3>Coupon</h3>
+          <div style="display:flex; gap:10px; max-width:320px">
+            <input type="text" placeholder="Try BEBO10" value="${esc(bookingDraft.coupon)}" oninput="app.setCoupon(this.value)" style="flex:1; padding:11px 13px; border-radius:10px; border:1px solid var(--border); background:var(--input-bg)">
+          </div>
+          ${discount>0?`<p class="avail-note" style="color:var(--blue)">BEBO10 applied — 10% off</p>`:''}
+        </div>
+      </div>
+      <div class="book-panel">
+        <h4>Booking summary</h4>
+        <div class="bp-row"><span>Unit price</span><span>${unitPrice?fmt(unitPrice):'Free'}</span></div>
+        <div class="bp-row"><span>Quantity</span><span>× ${bookingDraft.qty}</span></div>
+        <div class="bp-row"><span>Subtotal</span><span>${fmt(subtotal)}</span></div>
+        ${discount>0?`<div class="bp-row"><span>Discount</span><span>−${fmt(discount)}</span></div>`:''}
+        <div class="bp-row total"><span>Total</span><span>${fmt(total)}</span></div>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" onclick="app.confirmBooking()">Proceed to payment</button>
+        <p class="form-note">This is a demo — no real payment will be charged.</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- DASHBOARDS ---------------- */
+function dashLink(section, label, icon){
+  const active = (state.route.params.section||'overview')===section;
+  return `<button class="dash-link ${active?'active':''}" data-section="${section}" onclick="app.gotoBizSection('${section}')">${icon} ${label}</button>`;
+}
+function dashLinkUser(section, label, icon){
+  const active = (state.route.params.section||'upcoming')===section;
+  return `<button class="dash-link ${active?'active':''}" data-section="${section}" onclick="app.gotoUserSection('${section}')">${icon} ${label}</button>`;
+}
+
+function viewDashboardBusiness(){
+  if(!state.user || !state.user.isOrganizer){
+    return `<div class="container"><div class="center-empty">
+      <h3 style="color:var(--text); font-size:20px">Sign in as an organizer to access your dashboard</h3>
+      <p>Publish events, parties, and trip packages once you're signed in.</p>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="app.openAuth('organizer')">Sign in / Register as organizer</button>
+    </div></div>`;
+  }
+  const section = state.route.params.section || 'overview';
+  return `
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <h5>Dashboard</h5>
+      ${dashLink('overview','Overview','📊')}
+      <h5>Publish</h5>
+      ${dashLink('add-event','Add Event','🎫')}
+      ${dashLink('add-party','Add Party','🥂')}
+      ${dashLink('add-trip','Add Trip Package','🧳')}
+      <h5>Manage</h5>
+      ${dashLink('my-listings','My Listings','📋')}
+      ${dashLink('bookings','Bookings','🧾')}
+      ${dashLink('earnings','Earnings','💰')}
+      ${dashLink('settings','Settings','⚙️')}
+    </aside>
+    <div class="dash-main">
+      ${bizSection(section)}
+    </div>
+  </div>`;
+}
+
+function bizSection(section){
+  if(section==='overview') return bizOverview();
+  if(section==='add-event') return listingForm('event');
+  if(section==='add-party') return listingForm('party');
+  if(section==='add-trip') return listingForm('trip');
+  if(section==='my-listings') return bizMyListings();
+  if(section==='bookings') return bizBookings();
+  if(section==='earnings') return bizEarnings();
+  if(section==='settings') return bizSettings();
+  return bizOverview();
+}
+
+function bizOverview(){
+  const totalListings = state.myListings.length;
+  const totalBookings = state.bookings.length;
+  const revenue = state.bookings.reduce((s,b)=>s+b.total,0);
+  return `
+  <div class="dash-header"><h2>Welcome back, ${esc(state.user.name.split(' ')[0])}</h2><button class="btn btn-primary" onclick="app.gotoBizSection('add-event')">+ Add Listing</button></div>
+  <div class="stat-grid">
+    <div class="stat-card"><b>${totalListings}</b><span>Active listings</span></div>
+    <div class="stat-card"><b>${totalBookings}</b><span>Total bookings</span></div>
+    <div class="stat-card"><b>${fmt(revenue)}</b><span>Est. revenue</span></div>
+    <div class="stat-card"><b>4.7★</b><span>Avg. rating</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Listing</th><th>Type</th><th>Date</th><th>Status</th><th>Seats</th></tr></thead>
+      <tbody>
+        ${state.myListings.map(l=>`<tr>
+          <td>${esc(l.title)}</td>
+          <td>${l.kind}</td>
+          <td>${l.date?fmtDate(l.date):'—'}</td>
+          <td><span class="status-pill ${l.status==='live'?'live':'pending'}">${l.status}</span></td>
+          <td>${l.seatsLeft ?? l.capacity ?? '—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function listingForm(type){
+  const label = type==='event'?'Event':type==='party'?'Party':'Trip Package';
+  return `
+  <div class="dash-header"><h2>Add ${label}</h2></div>
+  <form onsubmit="return app.submitListing(event,'${type}')" style="max-width:640px">
+    <div class="field"><label>Title</label><input required name="title" placeholder="e.g. ${type==='trip'?'Manali Weekend Escape':'Neon Rooftop Night'}"></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label>
+        <select name="category">
+          ${(type==='trip'? TRIP_FILTERS : EVENT_FILTERS).map(c=>`<option>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>${type==='trip'?'Duration (days)':'Capacity'}</label><input type="number" min="1" name="cap" required value="${type==='trip'?'3':'100'}"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea name="description" required placeholder="What makes this worth booking?"></textarea></div>
+    <div class="field"><label>Images</label>
+      <div class="upload-grid">
+        <div class="upload-slot" onclick="app.mockUpload(this)">+ Add</div>
+        <div class="upload-slot" onclick="app.mockUpload(this)">+ Add</div>
+        <div class="upload-slot" onclick="app.mockUpload(this)">+ Add</div>
+      </div>
+    </div>
+    <div class="field"><label>Location (Google Maps)</label><input name="location" placeholder="Search a place or drop a pin" required></div>
+    <div class="field-row">
+      <div class="field"><label>Date</label><input type="date" name="date" required></div>
+      <div class="field"><label>Time</label><input type="time" name="time" ${type==='trip'?'':'required'}></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>${type==='trip'?'Price per person':'Ticket price'} (₹)</label><input type="number" min="0" name="price" required placeholder="0 for free entry"></div>
+      <div class="field"><label>Contact number</label><input type="tel" name="phone" required placeholder="10-digit mobile"></div>
+    </div>
+    <div class="field"><label>Contact email</label><input type="email" name="email" required placeholder="you@business.com"></div>
+    <button class="btn btn-primary btn-lg" type="submit">Publish ${label}</button>
+  </form>`;
+}
+
+function bizMyListings(){
+  if(!state.myListings.length) return `<div class="dash-header"><h2>My Listings</h2></div>${emptyState('No listings yet','Publish your first event, party, or trip to see it here.')}`;
+  return `
+  <div class="dash-header"><h2>My Listings</h2><button class="btn btn-primary" onclick="app.gotoBizSection('add-event')">+ Add Listing</button></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Title</th><th>Type</th><th>Price</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      ${state.myListings.map(l=>`<tr>
+        <td>${esc(l.title)}</td><td>${l.kind}</td><td>${l.price?fmt(l.price):'Free'}</td>
+        <td><span class="status-pill ${l.status==='live'?'live':'pending'}">${l.status}</span></td>
+        <td><div class="row-actions">
+          <button class="icon-action" title="Edit" onclick="toast('Editing is mocked in this demo')">✏️</button>
+          <button class="icon-action" title="Delete" onclick="app.deleteListing('${l.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function bizBookings(){
+  if(!state.bookings.length) return `<div class="dash-header"><h2>Bookings</h2></div>${emptyState('No bookings yet','Bookings made by customers will show up here.')}`;
+  return `
+  <div class="dash-header"><h2>Bookings</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Booking ID</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody>${state.bookings.map(b=>`<tr><td class="mono">${b.id}</td><td>${esc(b.title)}</td><td>${b.qty}</td><td>${fmt(b.total)}</td><td><span class="status-pill confirmed">confirmed</span></td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function bizEarnings(){
+  const revenue = state.bookings.reduce((s,b)=>s+b.total,0);
+  return `<div class="dash-header"><h2>Earnings</h2></div>
+  <div class="stat-grid">
+    <div class="stat-card"><b>${fmt(revenue)}</b><span>Total revenue</span></div>
+    <div class="stat-card"><b>${fmt(Math.round(revenue*0.97))}</b><span>After platform fee (3%)</span></div>
+    <div class="stat-card"><b>${state.bookings.length}</b><span>Paid bookings</span></div>
+  </div>
+  <p style="color:var(--text-dim); font-size:13.5px">Payouts are simulated in this demo build.</p>`;
+}
+
+function bizSettings(){
+  return `<div class="dash-header"><h2>Settings</h2></div>
+  <div class="field" style="max-width:420px"><label>Business name</label><input value="${esc(state.user.name)}"></div>
+  <div class="field" style="max-width:420px"><label>Contact email</label><input value="${esc(state.user.email)}"></div>
+  <button class="btn btn-ghost" onclick="toast('Settings saved (demo)')">Save changes</button>`;
+}
+
+function viewDashboardUser(){
+  if(!state.user){
+    return `<div class="container"><div class="center-empty">
+      <h3 style="color:var(--text); font-size:20px">Sign in to view your account</h3>
+      <p>Track bookings, manage your wishlist, and update your profile.</p>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="app.openAuth('customer')">Sign in / Create account</button>
+    </div></div>`;
+  }
+  const section = state.route.params.section || 'upcoming';
+  return `
+  <div class="dash-shell">
+    <aside class="dash-sidebar">
+      <h5>My Account</h5>
+      ${dashLinkUser('upcoming','Upcoming Bookings','🎟️')}
+      ${dashLinkUser('previous','Previous Bookings','🗂️')}
+      ${dashLinkUser('saved-events','Saved Events','🎉')}
+      ${dashLinkUser('saved-trips','Saved Trips','🧳')}
+      ${dashLinkUser('profile','Profile','👤')}
+      ${dashLinkUser('settings','Settings','⚙️')}
+    </aside>
+    <div class="dash-main">${userSection(section)}</div>
+  </div>`;
+}
+
+function userSection(section){
+  if(section==='upcoming') return userBookingsList(true);
+  if(section==='previous') return userBookingsList(false);
+  if(section==='saved-events') return userSaved('event');
+  if(section==='saved-trips') return userSaved('trip');
+  if(section==='profile') return userProfile();
+  if(section==='settings') return userSettings();
+  return userBookingsList(true);
+}
+
+function userBookingsList(upcoming){
+  const list = state.bookings.filter(()=>upcoming ? true : false); // demo: all bookings treated as upcoming
+  if(upcoming && !list.length) return `<div class="dash-header"><h2>Upcoming Bookings</h2></div>${emptyState('No upcoming bookings','Book an event or trip to see it here.')}`;
+  if(!upcoming) return `<div class="dash-header"><h2>Previous Bookings</h2></div>${emptyState('No past bookings yet','Your booking history will appear here after your first trip or event.')}`;
+  return `<div class="dash-header"><h2>Upcoming Bookings</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Booking ID</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+    <tbody>${list.map(b=>`<tr><td class="mono">${b.id}</td><td>${esc(b.title)}</td><td>${b.qty}</td><td>${fmt(b.total)}</td><td><span class="status-pill confirmed">confirmed</span></td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function userSaved(kind){
+  const items = state.wishlist.filter(w=>w.kind===kind).map(w=> kind==='event'?eventById(w.id):tripById(w.id)).filter(Boolean);
+  const title = kind==='event'?'Saved Events':'Saved Trips';
+  if(!items.length) return `<div class="dash-header"><h2>${title}</h2></div>${emptyState('Nothing saved yet','Tap the heart icon on any card to save it here.')}`;
+  return `<div class="dash-header"><h2>${title}</h2></div><div class="grid">${items.map(ticketCard).join('')}</div>`;
+}
+
+function userProfile(){
+  return `<div class="dash-header"><h2>Profile</h2></div>
+  <div class="field" style="max-width:420px"><label>Full name</label><input value="${esc(state.user.name)}"></div>
+  <div class="field" style="max-width:420px"><label>Email</label><input value="${esc(state.user.email)}"></div>
+  <button class="btn btn-ghost" onclick="toast('Profile updated (demo)')">Save changes</button>`;
+}
+function userSettings(){
+  return `<div class="dash-header"><h2>Settings</h2></div>
+  <label class="sf-opt"><input type="checkbox" checked> Email me booking confirmations</label>
+  <label class="sf-opt"><input type="checkbox" checked> Notify me about events near my location</label>
+  <label class="sf-opt"><input type="checkbox"> Send me weekly recommendations</label>
+  <button class="btn btn-ghost" style="margin-top:14px" onclick="toast('Preferences saved (demo)')">Save preferences</button>`;
+}
+
+/* ---------------- AUTH MODAL ---------------- */
+let authTab = 'login';
+function authModalHTML(prefillOrganizer){
+  return `
+  <button class="modal-close" onclick="app.closeModal()">✕</button>
+  <h2>${authTab==='login'?'Welcome back':'Create your account'}</h2>
+  <p class="sub">${authTab==='login'?'Sign in to book faster and track your history.':'Join bebo as a customer or organizer.'}</p>
+  <div class="tab-row">
+    <button class="tab-btn ${authTab==='login'?'active':''}" onclick="app.setAuthTab('login')">Sign In</button>
+    <button class="tab-btn ${authTab==='register'?'active':''}" onclick="app.setAuthTab('register')">Register</button>
+  </div>
+  <form onsubmit="return app.submitAuth(event)">
+    ${authTab==='register'?`<div class="field"><label>Full name</label><input name="name" required placeholder="Your name"></div>`:''}
+    <div class="field"><label>Email</label><input type="email" name="email" required placeholder="you@email.com"></div>
+    <div class="field"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+    <div class="field">
+      <label class="sf-opt"><input type="checkbox" name="isOrganizer" ${prefillOrganizer?'checked':''}> I'm signing in as a business/organizer</label>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" type="submit">${authTab==='login'?'Sign In':'Create Account'}</button>
+  </form>
+  <p class="form-note">Demo only — no real credentials are stored or verified.</p>`;
+}
+
+/* ---------------- BOOKING CONFIRM MODAL ---------------- */
+function bookingConfirmHTML(booking){
+  return `
+  <button class="modal-close" onclick="app.closeModal()">✕</button>
+  <h2>Booking confirmed 🎉</h2>
+  <p class="sub">A confirmation has been "emailed" to you (demo).</p>
+  <div class="confirm-ticket">
+    <div class="qr-box"></div>
+    <div class="confirm-id">Booking ID: ${booking.id}</div>
+  </div>
+  <div class="bp-row"><span>Item</span><span>${esc(booking.title)}</span></div>
+  <div class="bp-row"><span>Quantity</span><span>${booking.qty}</span></div>
+  <div class="bp-row total"><span>Total paid</span><span>${fmt(booking.total)}</span></div>
+  <button class="btn btn-primary btn-block btn-lg" style="margin-top:18px" onclick="app.closeModal(); app.navigate('dashboard-user',{section:'upcoming'})">View my bookings</button>
+  `;
+}
+
+/* ---------------- APP CONTROLLER (global) ---------------- */
+const app = {
+  navigate,
+  toggleWishlist,
+
+  quickFilter(kind, label){
+    if(kind==='event'){ state.eventFilters=new Set([label]); navigate('events'); }
+    else { state.tripFilters=new Set([label]); navigate('trips'); }
+  },
+  runHeroSearch(){
+    const val = document.getElementById('hero-search-input').value.trim();
+    state.searchQuery = val;
+    // heuristics: if it matches trip-ish keywords, go trips, else events
+    const tripish = /trip|goa|manali|beach|mountain|valley|package|kerala|spiti/i.test(val);
+    navigate(tripish?'trips':'events');
+  },
+  toggleEventFilter(f){
+    if(state.eventFilters.has(f)) state.eventFilters.delete(f); else state.eventFilters.add(f);
+    render();
+  },
+  clearEventFilters(){ state.eventFilters.clear(); render(); },
+  toggleTripFilter(f){
+    if(state.tripFilters.has(f)) state.tripFilters.delete(f); else state.tripFilters.add(f);
+    render();
+  },
+  clearTripFilters(){ state.tripFilters.clear(); render(); },
+
+  viewEvent(id){ navigate('event-detail',{id}); },
+  viewTrip(id){ navigate('trip-detail',{id}); },
+
+  startBooking(kind,id){
+    if(!state.user){ this.openAuth('customer'); toast('Sign in to continue booking','error'); return; }
+    navigate('booking',{kind,id});
+  },
+  changeQty(delta){
+    bookingDraft.qty = Math.max(1, bookingDraft.qty + delta);
+    render();
+  },
+  setDateIdx(i){ bookingDraft.dateIdx = i; },
+  setCoupon(v){ bookingDraft.coupon = v; render(); },
+  confirmBooking(){
+    const item = bookingDraft.kind==='event' ? eventById(bookingDraft.id) : tripById(bookingDraft.id);
+    const unitPrice = bookingDraft.kind==='event' ? (item.isFree?0:item.price) : item.pricePerPerson;
+    const subtotal = unitPrice*bookingDraft.qty;
+    const discount = bookingDraft.coupon.toUpperCase()==='BEBO10'? Math.round(subtotal*0.1):0;
+    const booking = {id:uid('BEBO-').toUpperCase(), kind:bookingDraft.kind, itemId:item.id, title:item.title, qty:bookingDraft.qty, total:subtotal-discount, status:'confirmed', createdAt:Date.now()};
+    state.bookings.unshift(booking);
+    this.openModal('booking-modal', bookingConfirmHTML(booking));
+  },
+
+  gotoBizSection(section){ navigate('dashboard-business',{section}); },
+  gotoUserSection(section){ navigate('dashboard-user',{section}); },
+
+  mockUpload(el){ el.innerHTML = `<img src="${IMG('upload'+Math.random())}" alt="">`; },
+  submitListing(e, type){
+    e.preventDefault();
+    const f = e.target;
+    const title = f.title.value, price = Number(f.price.value)||0, cap = Number(f.cap.value)||0;
+    const kind = type==='trip' ? 'trip' : 'event';
+    const listing = {id:uid('my'), kind, title, category:f.category.value, date:f.date.value, time:f.time?.value||'', price, capacity:cap, seatsLeft:cap, status:'live', image:IMG('listing'+Math.random())};
+    state.myListings.unshift(listing);
+    if(kind==='event'){ events.unshift({...listing, tags:[f.category.value,'Paid'], isFree:price===0, distanceKm:1.0, venue:f.location.value, city:'Aligarh', organizerId:'org1', gallery:[listing.image], description:f.description.value, schedule:[{t:listing.time||'TBD',d:'Event begins'}], seatsLeft:cap, capacity:cap}); }
+    else { trips.unshift({...listing, tags:[f.category.value,'Budget'], days:cap, pricePerPerson:price, seatsAvailable:cap, pickup:f.location.value, organizerId:'org2', gallery:[listing.image], highlights:[], included:[], excluded:[], description:f.description.value, itinerary:[], startDates:[f.date.value]}); }
+    toast(`${title} published`);
+    navigate('dashboard-business',{section:'my-listings'});
+    return false;
+  },
+  deleteListing(id){
+    state.myListings = state.myListings.filter(l=>l.id!==id);
+    events = events.filter(e=>e.id!==id);
+    trips = trips.filter(t=>t.id!==id);
+    toast('Listing deleted');
+    render();
+  },
+
+  openAuth(prefillType){
+    authTab='login';
+    this.openModal('auth-modal', authModalHTML(prefillType==='organizer'));
+  },
+  setAuthTab(tab){ authTab=tab; document.getElementById('auth-modal').innerHTML = authModalHTML(); },
+  submitAuth(e){
+    e.preventDefault();
+    const f = e.target;
+    const name = f.name?.value || f.email.value.split('@')[0];
+    state.user = {name: name.replace(/\b\w/g,c=>c.toUpperCase()), email:f.email.value, isOrganizer: f.isOrganizer.checked};
+    this.closeModal();
+    updateAuthUI();
+    toast(`Signed in as ${state.user.name}`);
+    render();
+    return false;
+  },
+  logout(){ state.user=null; updateAuthUI(); navigate('home'); toast('Signed out'); },
+
+  openModal(id, html){
+    document.getElementById('modal-backdrop').classList.remove('hidden');
+    const modal = document.getElementById(id);
+    modal.innerHTML = html;
+    modal.classList.remove('hidden');
+    if(id==='auth-modal') modal.classList.remove('wide'); else modal.classList.add('wide');
+  },
+  closeModal(){
+    document.getElementById('modal-backdrop').classList.add('hidden');
+    document.querySelectorAll('.modal').forEach(m=>{m.classList.add('hidden'); m.innerHTML='';});
+  },
+};
+window.app = app;
+window.toast = toast;
+
+/* ---------------- AUTH UI SYNC ---------------- */
+function updateAuthUI(){
+  const authBtn = document.getElementById('auth-btn');
+  const chip = document.getElementById('user-chip');
+  if(state.user){
+    authBtn.classList.add('hidden');
+    chip.classList.remove('hidden');
+    chip.innerHTML = `<span class="avatar">${state.user.name[0]}</span><span class="chip-label">${esc(state.user.name.split(' ')[0])}</span>`;
+  } else {
+    authBtn.classList.remove('hidden');
+    chip.classList.add('hidden');
+  }
+}
+
+/* ---------------- SEARCH AUTOCOMPLETE (navbar) ---------------- */
+function buildSearchIndex(){
+  const idx = [];
+  events.forEach(e=>idx.push({type:'Event', label:e.title, action:()=>navigate('event-detail',{id:e.id})}));
+  trips.forEach(t=>idx.push({type:'Trip', label:t.title, action:()=>navigate('trip-detail',{id:t.id})}));
+  ORGANIZERS.forEach(o=>idx.push({type:'Organizer', label:o.name, action:()=>navigate('organizers')}));
+  [...new Set(events.map(e=>e.city))].forEach(c=>idx.push({type:'City', label:c, action:()=>{state.searchQuery=c; navigate('events');}}));
+  return idx;
+}
+function wireNavSearch(){
+  const input = document.getElementById('nav-search-input');
+  const box = document.getElementById('nav-search-suggest');
+  input.addEventListener('input', ()=>{
+    const q = input.value.trim().toLowerCase();
+    if(!q){ box.classList.add('hidden'); box.innerHTML=''; return; }
+    const matches = buildSearchIndex().filter(i=>i.label.toLowerCase().includes(q)).slice(0,6);
+    if(!matches.length){ box.innerHTML = `<div class="suggest-item" style="color:var(--text-faint)">No matches for "${esc(input.value)}"</div>`; box.classList.remove('hidden'); return; }
+    box.innerHTML = matches.map((m,i)=>`<button class="suggest-item" data-idx="${i}"><span class="suggest-tag">${m.type}</span> ${esc(m.label)}</button>`).join('');
+    box.classList.remove('hidden');
+    box.querySelectorAll('.suggest-item').forEach((el,i)=> el.addEventListener('click', ()=>{ matches[i].action(); box.classList.add('hidden'); input.value=''; }));
+  });
+  document.addEventListener('click', (e)=>{ if(!box.contains(e.target) && e.target!==input) box.classList.add('hidden'); });
+  input.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){ state.searchQuery = input.value.trim(); navigate('events'); box.classList.add('hidden'); }
+  });
+}
+
+/* ---------------- GLOBAL NAV WIRING ---------------- */
+function wireGlobalNav(){
+  document.addEventListener('click', (e)=>{
+    const navBtn = e.target.closest('[data-nav]');
+    if(navBtn){ navigate(navBtn.dataset.nav); }
+  });
+  document.getElementById('hamburger').addEventListener('click', ()=>{
+    document.getElementById('mobile-menu').classList.toggle('open');
+  });
+  document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+  document.getElementById('auth-btn').addEventListener('click', ()=>app.openAuth('customer'));
+  document.getElementById('modal-backdrop').addEventListener('click', ()=>app.closeModal());
+  document.getElementById('newsletter-form').addEventListener('submit', (e)=>{ e.preventDefault(); toast('Subscribed! (demo)'); e.target.reset(); });
+  document.getElementById('wishlist-btn').addEventListener('click', ()=>{
+    if(!state.user){ app.openAuth('customer'); return; }
+    navigate('dashboard-user',{section:'saved-events'});
+  });
+}
+
+function toggleTheme(){
+  state.theme = state.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+}
+
+/* ---------------- INIT ---------------- */
+function init(){
+  wireGlobalNav();
+  wireNavSearch();
+  updateAuthUI();
+  render();
+}
+init();
+
+</script>
+</body>
+</html>
